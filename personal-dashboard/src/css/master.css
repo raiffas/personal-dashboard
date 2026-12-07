@@ -1313,6 +1313,483 @@ body::before {
   color: var(--ink);
 }
 
+/* Notebook Page */
+.nb-page {
+  height: calc(100vh - var(--nav-height));
+  margin-top: var(--nav-height);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+}
+
+.nb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+}
+
+.nb-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px;
+}
+
+/* Reuses .cal-title; this undoes its full-width centering on mobile. */
+.nb-toolbar .cal-title {
+  width: auto;
+}
+
+.nb-aside {
+  font-family: var(--font-accent);
+  font-size: 20px; /* fixed: --text-accent scales with the home page orb */
+  color: var(--ink);
+}
+
+.nb-save-error {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.nb-view-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--nav-bg);
+  border-radius: var(--radius-sm);
+}
+
+.nb-view-btn {
+  border: none;
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--nav-active);
+  transition: background 150ms ease-out;
+}
+
+.nb-view-btn--active {
+  background: var(--nav-active);
+  color: #fff;
+}
+
+.nb-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Two sheets side by side; they wrap and this area scrolls when narrow. */
+.nb-spread {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 24px;
+  overflow: auto;
+}
+
+.nb-status {
+  flex: 1;
+}
+
+.nb-sheet {
+  flex: 1 1 420px;
+  min-width: 0;
+  height: 100%;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 56px 64px 20px;
+  box-sizing: border-box;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.nb-sheet-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+}
+
+.nb-tag {
+  font-family: var(--font-accent);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.nb-textarea {
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.nb-page-num {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rendered markdown. Tailwind's reset strips list markers and heading sizes,
+   so they're restored here. */
+.nb-md {
+  flex: 1;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.nb-md :is(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+
+.nb-md h1 { font-size: 36px; }
+.nb-md h2 { font-size: 28px; }
+.nb-md h3 { font-size: 22px; }
+.nb-md h4 { font-size: 18px; }
+
+.nb-md :is(p, ul, ol, pre, table, blockquote) {
+  margin-bottom: 14px;
+}
+
+.nb-md :is(ul, ol) {
+  padding-left: 22px;
+}
+
+.nb-md ul { list-style: disc; }
+.nb-md ol { list-style: decimal; }
+
+.nb-md li {
+  margin-bottom: 4px;
+}
+
+.nb-md .task-list-item {
+  list-style: none;
+}
+
+.nb-md input[type="checkbox"] {
+  accent-color: var(--ink);
+  margin-right: 6px;
+}
+
+.nb-md a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.nb-md blockquote {
+  font-family: var(--font-accent);
+  font-size: 24px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.nb-md blockquote p {
+  margin: 0;
+}
+
+.nb-md code {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.nb-md pre {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+
+.nb-md pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.nb-md hr {
+  border: none;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.12);
+  margin: 20px 0;
+}
+
+.nb-md table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.nb-md :is(th, td) {
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  text-align: left;
+}
+
+.nb-md img {
+  max-width: 100%;
+}
+
+.nb-md .katex-display {
+  margin: 10px 0 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.nb-md .nb-blank {
+  font-family: var(--font-accent);
+  font-size: 22px;
+  color: var(--text-secondary);
+}
+
+/* Cheatsheet: narrower margins so the four columns fit on one page. */
+.nb-sheet.nb-sheet--cheat {
+  padding: 24px 20px 16px;
+}
+
+.nb-cheat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nb-cheat-hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.nb-cheat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.nb-cheat-table :is(th, td) {
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.nb-cheat-table th {
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Separates the markdown half from the latex half. */
+.nb-cheat-table .nb-cheat-divide {
+  border-left: 2px solid var(--paper-shadow);
+}
+
+/* pre-wrap keeps the line breaks in multi-line examples. */
+.nb-sheet--cheat code {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nb-cheat-quote {
+  font-family: var(--font-accent);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.nb-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 14px 24px;
+}
+
+.nb-pager-slot {
+  min-width: 120px;
+  display: flex;
+}
+
+.nb-pager-slot--prev {
+  justify-content: flex-end;
+}
+
+.nb-pager-label {
+  min-width: 120px;
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pager-sized .arrow-button; the extra class also beats its media queries. */
+.arrow-button.nb-arrow {
+  width: 120px;
+  height: 52px;
+  font-size: 14px;
+}
+
+/* .arrow-button only points right, so mirror the shape for "prev". */
+.arrow-button.nb-arrow.left {
+  clip-path: polygon(70% 0%, 0% 50%, 70% 100%, 70% 80%, 100% 80%, 100% 20%, 70% 20%);
+}
+
+/* Floating table of contents */
+.nb-toc {
+  position: fixed;
+  right: 24px;
+  bottom: 18px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+/* Reuses .cal-today-btn's border and hover; only the fill differs. */
+.cal-today-btn.nb-toc-btn {
+  background: var(--headline-fill);
+}
+
+/* Dark text on the night indigo fill has too little contrast. */
+[data-mode="night"] .cal-today-btn.nb-toc-btn {
+  color: #fff;
+}
+
+.nb-toc-panel {
+  width: 300px;
+  max-width: calc(100vw - 48px);
+  max-height: 60vh;
+  overflow: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px 16px 16px;
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.nb-toc-title {
+  font-family: var(--font-accent);
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--ink);
+  padding: 0 10px 6px;
+}
+
+.nb-toc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  width: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.nb-toc-row:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.nb-toc-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nb-toc-num {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-toc-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Phones: less paper margin, and room under the pager for the contents button
+   so it doesn't cover the "next" arrow. */
+@media (max-width: 640px) {
+  .nb-toolbar {
+    padding: 12px;
+  }
+
+  .nb-spread {
+    padding: 0 12px;
+  }
+
+  .nb-sheet {
+    padding: 28px 24px 16px;
+  }
+
+  .nb-pager {
+    gap: 8px;
+    padding: 10px 12px 64px;
+  }
+
+  .nb-pager-slot,
+  .nb-pager-label {
+    min-width: 0;
+  }
+
+  .nb-pager-slot {
+    width: 108px;
+  }
+
+  .nb-pager-label {
+    white-space: nowrap;
+  }
+
+  .arrow-button.nb-arrow {
+    width: 108px;
+  }
+}
+
 @keyframes slide {
   from {
     background-position: 0 0;

@@ -11,6 +11,10 @@ import {
 } from "./lib/gmail";
 import { deleteEvent, listEvents, listJournal, listLabels, upsertEvent, upsertJournalEntry, upsertLabel } from "./lib/calendarDb";
 import { getNotesText, upsertNotesText, type NoteKind } from "./lib/notesDb";
+import { listNotebookPages, upsertNotebookPage } from "./lib/notebookDb";
+
+// Upper bound on page positions, so a bad request can't create a huge array on load.
+const MAX_NOTEBOOK_PAGES = 10_000;
 
 const NOTE_KINDS: readonly NoteKind[] = ["notes", "tech", "todo"];
 function isNoteKind(value: string): value is NoteKind {
@@ -215,6 +219,36 @@ app.put("/api/notes/:kind", (req, res) => {
   } catch (err) {
     console.error("Failed to save notes:", err);
     res.status(500).json({ error: "Failed to save notes" });
+  }
+});
+
+app.get("/api/notebook/pages", (_req, res) => {
+  try {
+    res.json({ pages: listNotebookPages() });
+  } catch (err) {
+    console.error("Failed to load notebook:", err);
+    res.status(500).json({ error: "Failed to load notebook" });
+  }
+});
+
+// Upsert one page by its 0-based position.
+app.put("/api/notebook/pages/:index", (req, res) => {
+  const index = Number(req.params.index);
+  if (!Number.isInteger(index) || index < 0 || index >= MAX_NOTEBOOK_PAGES) {
+    res.status(400).json({ error: "Invalid page index" });
+    return;
+  }
+  const { text } = req.body ?? {};
+  if (typeof text !== "string") {
+    res.status(400).json({ error: "Missing text" });
+    return;
+  }
+  try {
+    upsertNotebookPage(index, text);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Failed to save notebook page:", err);
+    res.status(500).json({ error: "Failed to save page" });
   }
 });
 

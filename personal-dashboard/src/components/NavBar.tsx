@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import NotesDialog from "./NotesDialog";
 import type { NoteKind } from "./NotesDialog";
 
@@ -40,6 +40,10 @@ function NavBar({ mode }: NavBarProps) {
 
   const activeNote = activeNoteIndex !== null ? NOTE_DIALOGS[activeNoteIndex] : null;
 
+  // Highlights whichever link matches the current route.
+  const [location] = useLocation();
+  const linkClass = (path: string) => (location === path ? "nav-link active" : "nav-link");
+
   return (
     <>
       <nav className="nav-bar">
@@ -58,15 +62,18 @@ function NavBar({ mode }: NavBarProps) {
         <div className={isMobileMenuOpen ? "nav-links open" : "nav-links"}>
           {/* Closing on click keeps the mobile dropdown from staying open after navigating. */}
           <Link to="/" onClick={() => setIsMobileMenuOpen(false)}>
-            <button className="nav-link active">Home</button>
+            <button className={linkClass("/")}>Home</button>
           </Link>
           <Link to="/inbox" onClick={() => setIsMobileMenuOpen(false)}>
-            <button className="nav-link">Inbox</button>
+            <button className={linkClass("/inbox")}>Inbox</button>
           </Link>
           <Link to="/calendar" onClick={() => setIsMobileMenuOpen(false)}>
-            <button className="nav-link" data-page="/calendar">
+            <button className={linkClass("/calendar")} data-page="/calendar">
               Calendar
             </button>
+          </Link>
+          <Link to="/notebook" onClick={() => setIsMobileMenuOpen(false)}>
+            <button className={linkClass("/notebook")}>Notebook</button>
           </Link>
         </div>
       </nav>

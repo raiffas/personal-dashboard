@@ -5,6 +5,7 @@ import {Route, Switch } from "wouter";
 import InboxPage from "./components/InboxPage";
 import CalendarPage from "./components/CalendarPage";
 import HomePage from "./components/HomePage";
+import NotebookPage from "./components/NotebookPage";
 import NavBar from "./components/NavBar";
 
 // Day mode runs 3am-5pm, night mode runs 5pm-2:59am.
@@ -47,6 +48,7 @@ export function App() {
           <InboxPage />
         </Route>
         <Route path="/calendar" component={CalendarPage} />
+        <Route path="/notebook" component={NotebookPage} />
       </Switch>
     </div>
 
