@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { APITester } from "./APITester";
 
 import {Route, Switch } from "wouter";
-import InboxPage from "./components/InboxPage";
 import CalendarPage from "./components/CalendarPage";
 import HomePage from "./components/HomePage";
 import NotebookPage from "./components/NotebookPage";
@@ -44,9 +43,7 @@ export function App() {
         <Route path="/">
           <HomePage mode={mode} />
         </Route>
-        <Route path="/inbox">
-          <InboxPage />
-        </Route>
+        {/* Inbox is intentionally unrouted; InboxPage.tsx is kept so it can be restored. */}
         <Route path="/calendar" component={CalendarPage} />
         <Route path="/notebook" component={NotebookPage} />
       </Switch>

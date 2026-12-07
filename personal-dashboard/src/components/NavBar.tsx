@@ -64,9 +64,6 @@ function NavBar({ mode }: NavBarProps) {
           <Link to="/" onClick={() => setIsMobileMenuOpen(false)}>
             <button className={linkClass("/")}>Home</button>
           </Link>
-          <Link to="/inbox" onClick={() => setIsMobileMenuOpen(false)}>
-            <button className={linkClass("/inbox")}>Inbox</button>
-          </Link>
           <Link to="/calendar" onClick={() => setIsMobileMenuOpen(false)}>
             <button className={linkClass("/calendar")} data-page="/calendar">
               Calendar

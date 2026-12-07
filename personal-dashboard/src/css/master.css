@@ -229,15 +229,21 @@ body::before {
   transform: translateX(-40%) translateY(-15%) rotate(0deg) translateX(var(--good-x-offset, 0px));
 }
 
+/* Night mode skips the measured offsets: the hand-tuned placement (same as
+   the production site) is what looks right there. */
 [data-mode="night"] .good-headline {
   margin-bottom: -0.12em;
-  transform: translateX(-45%) translateY(+15%) rotate(-13deg) translateX(var(--good-x-offset, 0px));
+  transform: translateX(-45%) translateY(+15%) rotate(-13deg);
 }
 
 
 .morning-headline {
   transform: translateX(var(--morning-x-offset, 0px));
   z-index: 1;
+}
+
+[data-mode="night"] .morning-headline {
+  transform: none; /* no measured offset at night, see above */
 }
 
 /* Per-letter arch — --rotation (deg) and --lift (em) are set inline per
