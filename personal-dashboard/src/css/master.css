@@ -1543,6 +1543,46 @@ body::before {
   padding: 0;
 }
 
+/* Collapsible :::section blocks */
+.nb-md .nb-section {
+  margin: 14px 0;
+  border-left: 2px solid rgba(0, 0, 0, 0.12);
+  padding-left: 14px;
+}
+
+.nb-md .nb-section > summary {
+  list-style: none; /* hide the native marker, replaced below */
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--ink);
+  user-select: none;
+}
+
+.nb-md .nb-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nb-md .nb-section > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.1em;
+  font-size: 0.8em;
+}
+
+.nb-md .nb-section[open] > summary::before {
+  content: "▾";
+}
+
+.nb-md .nb-section > summary:hover {
+  opacity: 0.7;
+}
+
+.nb-md .nb-section-body {
+  padding-top: 10px;
+}
+
 .nb-md hr {
   border: none;
   height: 1px;

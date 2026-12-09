@@ -18,6 +18,7 @@ const MARKDOWN: [string, ReactNode][] = [
   ["| a | b |\n|---|---|\n| 1 | 2 |", "table"],
   ["\\$5", "$5 (not math)"],
   ["/tableOfContents name", "first line: lists page in contents"],
+  [":::section Title\ntext\n:::", "collapsible (:::section+ starts closed)"],
 ];
 
 // LaTeX column: the source is also what KaTeX typesets for the preview. A list
