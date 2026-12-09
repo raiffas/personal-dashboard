@@ -134,7 +134,9 @@ const NotebookPage = () => {
   // load can never overwrite saved pages with blanks.
   const [pages, setPages] = useState<string[] | null>(null);
   const [spread, setSpread] = useState(loadSpread);
-  const [view, setView] = useState<View>("rendered");
+  // Raw/rendered state per side (0 left, 1 right), so one page can be edited
+  // while the other stays rendered. Kept across page turns, like the old global view.
+  const [raw, setRaw] = useState<[boolean, boolean]>([false, false]);
   const [tocOpen, setTocOpen] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -212,6 +214,14 @@ const NotebookPage = () => {
     }
   }, [pages, spread]);
 
+  // Every spread opens fresh: both pages rendered and none active, even when
+  // returning to one that was being edited. Edits are already queued, so just save.
+  useEffect(() => {
+    setRaw([false, false]);
+    editingRef.current = null;
+    save();
+  }, [spread]);
+
   // Moves to a spread, clamped to the notebook's range.
   function goTo(target: number) {
     setSpread(Math.max(0, Math.min(target, lastSpread)));
@@ -255,8 +265,10 @@ const NotebookPage = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [spread]);
 
-  // Ctrl+Enter flips between raw and rendered. Chosen because it's a one-hand
-  // chord (right Ctrl + Enter) that neither Windows nor the browser uses here.
+  // Ctrl+Enter flips the active page (the one last typed in or double-clicked on
+  // this spread) between raw and rendered, leaving the other page alone. With no
+  // active page yet, it flips both. Chosen because it's a one-hand chord (right
+  // Ctrl + Enter) that neither Windows nor the browser uses here.
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "Enter" || !e.ctrlKey || e.altKey || e.shiftKey || e.metaKey || e.repeat) return;
@@ -264,34 +276,62 @@ const NotebookPage = () => {
       if (e.target instanceof Element && e.target.closest(".notes-dialog")) return;
       e.preventDefault();
 
-      if (view === "raw") {
-        // Note the cursor before the textarea unmounts, then save.
+      const left = spread * 2;
+      const editing = editingRef.current;
+      // Active only if it's on screen and not hidden behind the cheatsheet.
+      const activeSide =
+        editing !== null && Math.floor(editing / 2) === spread && editing - left !== cheatSide
+          ? editing - left
+          : null;
+
+      // Note the cursor before a textarea unmounts, so we can return to it later.
+      const rememberCaret = () => {
         const el = document.activeElement;
         if (el instanceof HTMLTextAreaElement && el.dataset.index) {
           caretRef.current = { index: Number(el.dataset.index), position: el.selectionStart };
         }
-        setView("rendered");
+      };
+
+      if (activeSide === null) {
+        // No active page: both go raw, or both go back if they already are.
+        if (raw[0] && raw[1]) {
+          rememberCaret();
+          setRaw([false, false]);
+          save();
+          return;
+        }
+        // Focus the left page, unless the cheatsheet covers it.
+        const open = cheatSide === 0 ? left + 1 : left;
+        setFocusTarget({ index: open, position: pages?.[open]?.length ?? 0 });
+        setRaw([true, true]);
+        return;
+      }
+
+      // Update just the active side, leaving the other as it was.
+      const setSide = (value: boolean) =>
+        setRaw((r) => (activeSide === 0 ? [value, r[1]] : [r[0], value]));
+
+      if (raw[activeSide]) {
+        rememberCaret();
+        setSide(false);
         save();
         return;
       }
-      // Back to the page last typed in if it's still open, else the left page.
+      // Back to raw at the remembered cursor if it was on this page, else the end.
       const last = caretRef.current;
-      const left = spread * 2;
-      const onScreen = last && Math.floor(last.index / 2) === spread;
-      // Without a remembered spot, use the left page unless the cheatsheet covers it.
-      const open = cheatSide === 0 ? left + 1 : left;
-      const usable = onScreen && last.index - left !== cheatSide;
-      setFocusTarget(usable ? last : { index: open, position: pages?.[open]?.length ?? 0 });
-      setView("raw");
+      const position = last?.index === editing ? last.position : (pages?.[editing!]?.length ?? 0);
+      setFocusTarget({ index: editing!, position });
+      setSide(true);
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [view, spread, pages, cheatSide]);
+  }, [raw, spread, pages, cheatSide]);
 
-  // Mouse-driven view changes don't move focus.
-  function showView(next: View) {
-    setFocusTarget(null);
-    setView(next);
+  // Double-click: this page becomes raw and active, with the cursor at the end.
+  function editSide(side: 0 | 1, index: number) {
+    editingRef.current = index;
+    setFocusTarget({ index, position: pages?.[index]?.length ?? 0 });
+    setRaw((r) => (side === 0 ? [true, r[1]] : [r[0], true]));
   }
 
   // Records an edit locally and queues it for saving.
@@ -341,19 +381,6 @@ const NotebookPage = () => {
           >
             cheatsheet
           </button>
-          <div className="nb-view-toggle" role="group" aria-label="view">
-            {(["raw", "rendered"] as const).map((v) => (
-              <button
-                key={v}
-                className={view === v ? "nb-view-btn nb-view-btn--active" : "nb-view-btn"}
-                aria-pressed={view === v}
-                onClick={() => showView(v)}
-                title="ctrl+enter switches views"
-              >
-                {v}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -372,13 +399,13 @@ const NotebookPage = () => {
                 key={index}
                 index={index}
                 text={pages[index] ?? ""}
-                view={view}
+                view={raw[side] ? "raw" : "rendered"}
                 focusAt={focusTarget?.index === index ? focusTarget.position : null}
                 onFocused={() => setFocusTarget(null)}
                 onFocus={() => (editingRef.current = index)}
                 onChange={(text) => editPage(index, text)}
                 onBlur={save}
-                onEdit={() => showView("raw")}
+                onEdit={() => editSide(side as 0 | 1, index)}
               />
             ),
           )

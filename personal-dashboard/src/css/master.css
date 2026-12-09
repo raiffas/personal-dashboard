@@ -1362,32 +1362,6 @@ body::before {
   color: var(--ink);
 }
 
-.nb-view-toggle {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: var(--nav-bg);
-  border-radius: var(--radius-sm);
-}
-
-.nb-view-btn {
-  border: none;
-  cursor: pointer;
-  padding: 8px 14px;
-  border-radius: 6px;
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 500;
-  background: transparent;
-  color: var(--nav-active);
-  transition: background 150ms ease-out;
-}
-
-.nb-view-btn--active {
-  background: var(--nav-active);
-  color: #fff;
-}
-
 .nb-actions {
   display: flex;
   align-items: center;
