@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { APITester } from "./APITester";
 
 import {Route, Switch } from "wouter";
 import CalendarPage from "./components/CalendarPage";
 import HomePage from "./components/HomePage";
-import NotebookPage from "./components/NotebookPage";
 import NavBar from "./components/NavBar";
+
+// Lazy-loaded so the markdown/KaTeX libraries only download when the notebook opens.
+const NotebookPage = lazy(() => import("./components/NotebookPage"));
 
 // Day mode runs 3am-5pm, night mode runs 5pm-2:59am.
 function getModeForTime(date: Date): "day" | "night" {
@@ -45,7 +47,12 @@ export function App() {
         </Route>
         {/* Inbox is intentionally unrouted; InboxPage.tsx is kept so it can be restored. */}
         <Route path="/calendar" component={CalendarPage} />
-        <Route path="/notebook" component={NotebookPage} />
+        <Route path="/notebook">
+          {/* Empty fallback: the chunk is small and local, so no spinner is needed. */}
+          <Suspense fallback={null}>
+            <NotebookPage />
+          </Suspense>
+        </Route>
       </Switch>
     </div>
 
